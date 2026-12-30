@@ -157,6 +157,17 @@ using Random
             @test isbits(view(UA, :, 3, :)) == true
         end
 
+        # Empty views of non-empty arrays, starting one past the end:
+        test_A_UA(Float32, Val(2)) do A, UA
+            m, n = size(A)
+            for idxs in ((:, n+1:n), (m+1:m, 1))
+                V = @inferred(view(UA, idxs...))
+                @test V isa UnsafeArray
+                @test size(V) == size(view(A, idxs...))
+            end
+            @test_throws BoundsError view(UA, :, n+1:n+1)
+        end
+
         test_empty_A_UA(Float32, Val(2)) do A, UA
             @test @inferred(view(UA, :, 2:3)) isa UnsafeArray
             @test size(@inferred(view(UA, :, 2:3))) == (0, 2)
